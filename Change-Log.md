@@ -1,5 +1,10 @@
-I've sort of made this into a blog instead of a log, but this is my README so I make the rules.
-#### 6 - Persistence and compromises (consistency vs. latency) [Most Recent].
+I've sort of made this into a blog instead of a log, but this is my repo so I make the rules.
+
+#### 7 - Caching Data Remotely [Most Recent]
+This entry will consist of me blabbing about how redis united the world and brought peace to us all, or to me, at least.
+---
+
+#### 6 - Persistence and compromises (consistency vs. latency).
 For the last month, I've been working on the **[PER](https://github.com/MellowYarker/RustX/projects/2)** project - an effort to integrate postgresql into RustX.
 
 Exchanges are responsible for people's money, so maintaining consistent state is a crucial goal. Without a database, state cannot live beyond the program's termination, making it suspectible to power failures, hardware resource limits, program bugs that may induce `panic!`'s, or operating system errors. With consistencey as the primary goal in mind, I started writing all new orders, trades, users, etc to the database as soon as the exchange processed them. After verifying all the database writes were complete, I did a performance test, and found a big problem.
