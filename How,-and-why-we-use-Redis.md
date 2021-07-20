@@ -4,6 +4,9 @@ These features are listed in the order that they were implemented.
 
 **Note**: These features are still in the `RED` feature branch. Links may be broken.
 
+# Basic Overview
+When we first started buffering writes to the database, we hit a snag where the system experienced significant periods of downtime due to blocking writes to disk. While the buffers were being flushed, we couldn't add any new data to them (as they were full), and we couldn't trust the database because it hadn't reached full consistency with the application yet. The only way to circumvent the issues here would be to cache relevant data in-memory, either in our app or in a fast remote key-value store.
+
 ## Maintaining a Consistent View of an Account's Trades
 Trade data is different from most data on the exchange, as it remains static after it's created. We don't need it for future exchange, or even account operations, aside from a rare occurrence like allowing a user to view their past trades, or keeping track of ownership.
 
