@@ -2,6 +2,8 @@ This page briefly describes the problems that lead to me picking Redis, as well 
 
 These features are listed in the order that they were implemented.
 
+**Note**: These features are still in the `RED` feature branch. Links may be broken.
+
 ## Maintaining a Consistent View of an Account's Trades
 Trade data is different from most data on the exchange, as it remains static after it's created. We don't need it for future exchange, or even account operations, aside from a rare occurrence like allowing a user to view their past trades, or keeping track of ownership.
 
@@ -18,11 +20,15 @@ An order is converted into a trade in one of 2 ways, either the order is the *fi
 
 We differentiate trades in this way on an account basis. In any trade, there is a filler order and a filled order, so one account will store the trade in their `filled` list, and the other in their `filler` list. We use the following keys: `filled:user_id` and `filler:user_id`.
 
-## User Accounts
-User Accounts
+## Fast Access to User Accounts
+This is a simple performance enhancement, but under high user request load it can be pretty important. Previously, we read users straight from Postgres; an approach that performed poorly when lots of different users made requests. In a realistic scenario, most of the high frequency users would remain in the in-app cache, but for the simulations I ran (in which users are randomly picked), decreasing access times made a significant runtime impact.
+
+We store basic account information like username, user_id, and passwords in Redis. This entire program is currently a security nightmare, and so if I have time I'll consider `hash + salting` passwords, and plugging any sql injection vulnerabilities, but for now this is what we've got. We also have a `user_id --> username` mapping to help us determine which orders belong to which user quickly. This is something that comes up when we process trades on the exchange, since `Orders` store an associated `user_id`, rather than the username (data compaction reasons); see [update_single_user()](https://github.com/MellowYarker/RustX/blob/e39d13d40c26bcd0db1120a3845548609aff4327/src/account.rs#L544).
+
+**User Accounts**
 - `user:username`
 
-User ID map to Username
+**User ID --> Username**
 - `id:user_id`
 
 ## Fetching Pending Orders
