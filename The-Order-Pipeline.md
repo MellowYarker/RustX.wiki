@@ -29,3 +29,5 @@ If scenario 1 is met, the new order is *not* added to the market, since its been
 Continuing with scenario 2 from above, the order is now a *pending order*, and it will remain that way until one of these situations occur:
 1. The order is cancelled by the account that originally placed it.
 2. The order is filled by a newly placed order some time in the future.
+
+In the first case, we set the order's status to `CANCELLED`, in the second case, we set it to `COMPLETE`. Either way, we remove the order from both the market and the users cached account, and we also modify the account's data structures to indicate that they have 1 less pending order in the market, and +1 new trade(s).
