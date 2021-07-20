@@ -32,5 +32,20 @@ We store basic account information like username, user_id, and passwords in Redi
 - `id:user_id`
 
 ## Fetching Pending Orders
-Pending Order Ref Count
-- `active_markets:id`
+This feature builds on the idea of caching users in our app rather than constantly reading their data from Redis or Postgres.
+
+When a user wants to submit or cancel an order, or request to see their account activity, we need to get access to some, or all of their pending orders. In the case of submitting an order, we need to make sure that the new order doesn't fill an old order placed by the same user. As for cancelling, we have to be certain that the order that the user has requested to cancel actually belongs to them. Rather than going through the markets of the exchange each time the user requests to do one of these actions, we opt to cache this data in the users account **once**. This data remains in their cached account until they're evicted at some point in the future, meaning we have fast access to all their pending orders.
+
+Gathering this data occurs in a method called `fetch_account_pending_orders()`. Previously, this method would scan every market on the exchange, then for each market, it would iterate over all the orders to see if the `order.user_id` matched the requesting users's `user_id`. This approach can obviously become expensive when the number of orders and markets gets large, ex. `3000` markets with `100,000` pending orders each. Suppose we have `10,000` unique users who place 1 order each, each order is handled sequentially. This means we will have to call `fetch_account_pending_orders` 10,000 times, each call requiring `3000 x 100,000 = 300,000,000` comparisons. This totals to `3,000,000,000,000` (3 TRILLION) comparisons, some 99.999% of which are completely unnecessary!
+
+Clearly, we need to decrease our search space, and we do so by storing markets in which each user has pending trades in Redis. This is done in the following way:
+
+- We have `active_markets:user_id`, which is a *sorted set*.
+- Sorted sets are sets where the elements have an associated score, in our case, the elements are market symbols like `$TSLA`, and the score is the number of pending orders the user has in that market.
+- When the score for a market reaches 0, we remove the market from the set.
+
+With this simple data structure, we can limit our search in `fetch_account_pending_orders` to the markets found in `active_markets:user_id`. For the typical user, this will likely be less than ~10 markets, resulting in a massive decrease in our search space.
+
+This isn't the optimal way to do this, since individual markets might have millions of pending orders, but it was a simple first step, and is very easy to maintain. The optimal thing would probably be to maintain a list of the pending orders of each user in Redis, but this would require a lot of work and wouldn't be necessary until scaling became an issue. At that point, this would be an obvious problem to tackle.
+
+I liked this approach because it's very similar to *Reference Counting* in Rust, a method by which the compiler can keep variables from going out of scope until the last reference is dropped. I also implemented this approach in a way that minimized communication with Redis, since we only update the `active_markets:user_id` set when a user is evicted from cache (the data is summarized during program execution).
