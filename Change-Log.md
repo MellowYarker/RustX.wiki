@@ -60,7 +60,7 @@ So linear extrapolation suggests our per market order bandwidth is ~*77k orders/
 
 >To the extent that the Nasdaq market exists anywhere, it's within a single rack-mounted Dell server in a rented data center somewhere across the Hudson River. That machine routinely processes 70,000 orders, cancelations and trades per second but can handle up to 250,000 per second--enough to deal with trades on the Nasdaq plus the London and Paris stock exchanges with room to spare. - [Forbes](https://www.forbes.com/forbes/2009/0112/056.html?sh=66da69317cc7)
 
-Although to be fair, we don't handle cancellations or or even user accounts, but it's not so bad for an introductory Rust project :)
+Although to be fair, we don't handle cancellations or even user accounts, but it's not so bad for an introductory Rust project :)
 
 ---
 #### 2 - Sort Vec Ascending and Descending
