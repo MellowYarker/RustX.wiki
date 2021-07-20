@@ -1,7 +1,7 @@
 I've sort of made this into a blog instead of a log, but this is my repo so I make the rules.
 
 #### 7 - Caching Data Remotely [Most Recent]
-This entry will consist of me blabbing about how redis united the world and brought peace to us all, or to me, at least.
+This entry will consist of me blabbing about how redis united the world and brought peace to us all, or... well... to me at least.
 
 ---
 
