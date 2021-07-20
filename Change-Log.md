@@ -2,6 +2,7 @@ I've sort of made this into a blog instead of a log, but this is my repo so I ma
 
 #### 7 - Caching Data Remotely [Most Recent]
 This entry will consist of me blabbing about how redis united the world and brought peace to us all, or to me, at least.
+
 ---
 
 #### 6 - Persistence and compromises (consistency vs. latency).
@@ -66,7 +67,7 @@ Although to be fair, we don't handle cancellations or or even user accounts, but
 By sorting the sell orders in descending order, we can pop the lowest offer off the back of the vector instead of removing from the front. This brought the runtime down to ~23 sec for 1 million orders. We still move a lot of data when inserting in a way that maintains order, so there are still gains up for grabs if we use a data structure that has better insertion runtime guarantees.
 
 Below is a flamegraph showing the time spent in each function call (kind of like a graphical version of GProf and Perf). Clearly, a large portion (~60%) of the execution time is spent in `Vec::insert`, so if I do any more work on this, it will be modifying the data structure that market orders are stored in.
-![Flamegraph](./media/performance.png)
+![Flamegraph](https://github.com/MellowYarker/RustX/blob/main/media/performance.png)
 
 ---
 #### 1 - Baseline
