@@ -12,7 +12,7 @@ For these reasons, trade data really doesn't need to be in RAM, and it especiall
 
 Lets say we're flushing the Trade buffer to disk (reason? it's near capacity). This process takes some time, maybe seconds, maybe minutes, possibly even hours (factors include disk speed, number of inserts, etc). This implies that for an unknown period of time, we cannot be sure that the database will have the most recent trades of the user. As stated earlier, we really don't want to waste our limited RAM on storing trades, but we need to have a fast way to store, as well as access this data during the "*period of uncertainty*".
 
-This is a great opportunity for a remote key-value store like Redis. We can just associate a list of trades to a user, and over time we can grow the list as more trades are executed, or shrink the list as trades make their way into our Postgresql server (TODO still).
+This is a great opportunity for a remote key-value store like Redis. We can just associate a list of trades to a user, and over time we can grow the list as more trades are executed, or shrink the list as trades make their way into our Postgresql server (**shrinking is a TODO still**).
 
 ### Implementation
 During program execution, we cache users in our app when they submit/cancel orders, or have orders filled by someone else. While a user is in cache, we keep track of any new trades that occur, and once the user is evicted (either normal eviction or on controlled shutdown of the exchange) we write all new trades to Redis.
