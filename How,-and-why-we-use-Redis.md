@@ -2,8 +2,6 @@ This page briefly describes the problems that lead to me picking Redis, as well 
 
 These features are listed in the order that they were implemented.
 
-**Note**: These features are still in the `RED` feature branch. Links may be broken.
-
 # Basic Overview
 When we first started buffering writes to the database, we hit a snag where the system experienced significant periods of downtime due to blocking writes to disk. While the buffers were being flushed, we couldn't add any new data to them (as they were full), and we couldn't trust the database because it hadn't reached full consistency with the application yet. The only way to circumvent the issues here would be to cache relevant data in-memory, either in our app or in a fast remote key-value store.
 
@@ -26,7 +24,7 @@ We differentiate trades in this way on an account basis. In any trade, there is 
 ## Fast Access to User Accounts
 This is a simple performance enhancement, but under high user request load it can be pretty important. Previously, we read users straight from Postgres; an approach that performed poorly when lots of different users made requests. In a realistic scenario, most of the high frequency users would remain in the in-app cache, but for the simulations I ran (in which users are randomly picked), decreasing access times made a significant runtime impact.
 
-We store basic account information like username, user_id, and passwords in Redis. This entire program is currently a security nightmare, and so if I have time I'll consider `hash + salting` passwords, and plugging any sql injection vulnerabilities, but for now this is what we've got. We also have a `user_id --> username` mapping to help us determine which orders belong to which user quickly. This is something that comes up when we process trades on the exchange, since `Orders` store an associated `user_id`, rather than the username (data compaction reasons); see [update_single_user()](https://github.com/MellowYarker/RustX/blob/e39d13d40c26bcd0db1120a3845548609aff4327/src/account.rs#L544).
+We store basic account information like username, user_id, and passwords in Redis. This entire program is currently a security nightmare, and so if I have time I'll consider `hash + salting` passwords, and plugging any sql injection vulnerabilities, but for now this is what we've got. We also have a `user_id --> username` mapping to help us determine which orders belong to which user quickly. This is something that comes up when we process trades on the exchange, since `Orders` store an associated `user_id`, rather than the username (data compaction reasons); see [update_single_user()](https://github.com/MellowYarker/RustX/blob/98d09229591d5c89a811db2c1c5e2cb4f2bb59fa/src/account.rs#L775).
 
 **User Accounts**
 - `user:username`
