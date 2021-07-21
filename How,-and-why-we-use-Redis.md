@@ -27,10 +27,12 @@ This is a simple performance enhancement, but under high user request load it ca
 We store basic account information like username, user_id, and passwords in Redis. This entire program is currently a security nightmare, and so if I have time I'll consider `hash + salting` passwords, and plugging any sql injection vulnerabilities, but for now this is what we've got. We also have a `user_id --> username` mapping to help us determine which orders belong to which user quickly. This is something that comes up when we process trades on the exchange, since `Orders` store an associated `user_id`, rather than the username (data compaction reasons); see [update_single_user()](https://github.com/MellowYarker/RustX/blob/98d09229591d5c89a811db2c1c5e2cb4f2bb59fa/src/account.rs#L775).
 
 **User Accounts**
-- `user:username`
+- A Redis Hash datatype
+- `user:username ==> {"username": name, "id": id, "password": password}`
 
 **User ID --> Username**
-- `id:user_id`
+- Another Redis Hash datatype
+- `id:user_id ==> {"username": name}`
 
 ## Fetching Pending Orders
 This feature builds on the idea of caching users in our app rather than constantly reading their data from Redis or Postgres.
