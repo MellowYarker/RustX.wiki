@@ -43,7 +43,7 @@ Gathering this data occurs in a method called `fetch_account_pending_orders()`. 
 
 Clearly, we need to decrease our search space, and we do so by storing markets in which each user has pending trades in Redis. This is done in the following way:
 
-- We have `active_markets:user_id`, which is a *sorted set*.
+- We have `active_markets:user_id`, which is a **sorted set**.
 - Sorted sets are sets where the elements have an associated score, in our case, the elements are market symbols like `$TSLA`, and the score is the number of pending orders the user has in that market.
 - When the score for a market reaches 0, we remove the market from the set.
 
