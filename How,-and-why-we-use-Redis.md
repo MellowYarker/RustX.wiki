@@ -19,7 +19,7 @@ During program execution, we cache users in our app when they submit/cancel orde
 
 An order is converted into a trade in one of 2 ways, either the order is *filled*, i.e it was pending and a new order came along and filled it, or the order is the *filler*--it is the new order that filled an old one.
 
-We differentiate trades in this way on an account basis. In any trade, there is a filler order and a filled order, so one account will store the trade in their `filled` list, and the other in their `filler` list. We use the following keys: `filled:user_id` and `filler:user_id`.
+We differentiate trades in this way on an account basis. Every trade consists of a filler order and a filled order, so one account will store the trade in their `filled` list, and the other account will store the trade in their `filler` list. We use the following keys: `filled:user_id` and `filler:user_id`.
 
 ## Fast Access to User Accounts
 This is a simple performance enhancement, but under high user request load it can be pretty important. Previously, we read users straight from Postgres; an approach that performed poorly when lots of different users made requests. In a realistic scenario, most of the high frequency users would remain in the in-app cache, but for the simulations I ran (in which users are randomly picked), decreasing access times made a significant runtime impact.
