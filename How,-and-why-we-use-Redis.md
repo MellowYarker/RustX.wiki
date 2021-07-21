@@ -6,7 +6,7 @@ These features are listed in the order that they were implemented.
 When we first started buffering writes to the database, we hit a snag where the system experienced significant periods of downtime due to blocking writes to disk. While the buffers were being flushed, we couldn't add any new data to them (as they were full), and we couldn't trust the database because it hadn't reached full consistency with the application yet. The only way to circumvent the issues here would be to cache relevant data in-memory, either in our app or in a fast remote key-value store.
 
 ## Maintaining a Consistent View of an Account's Trades
-Trade data is different from most data on the exchange, as it remains static after it's created. We don't need it for future exchange, or even account operations, aside from a rare occurrence like allowing a user to view their past trades, or keeping track of ownership.
+Trade data is different from most data on the exchange; it remains static after it's created. We don't need it for future exchange, or even account operations, aside from a rare occurrence like allowing a user to view their past trades, or keeping track of ownership.
 
 For these reasons, trade data really doesn't need to be in RAM, and it especially doesn't need to be taking up our application's address space. The ideal place to store trade data is on disk, but there are scenarios where storing it in RAM, at least temporarily, is essential. 
 
