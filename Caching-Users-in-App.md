@@ -18,6 +18,7 @@ Of these fields, the most interesting are the last 4: `pending_orders`, `recent_
 - `modified`: A bool that simply represents whether this user has been modified since the Buffers were flushed. I am not sure that this is needed any longer, as it was originally used for cache eviction (which we now do in other ways).
 
 ### Caching
+**TODO**: Write about the actual `Users` struct, and the `id_map`.
 We set a limit on the number of users in the cache at compile time. I'm not particularly happy with this, since it doesn't take physical RAM limits into consideration, but I figure if we cap it at a low enough number, we can avoid `-ENOMEM`.
 
 We try to decrease memory usage by only calling `fetch_account_pending_orders` if absolutely necessary, but I suspect that after some time the entire cache will be full of accounts with full views of their orders, since we prioritize eviction of empty accounts.
