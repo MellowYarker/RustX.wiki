@@ -110,3 +110,6 @@ CREATE TABLE ExchangeStats (
     PRIMARY KEY (key)
 );
 ```
+This table stores a single row: `1, total_orders`. We store a key only so that we can do the following query: `INSERT INTO ExchangeStats VALUES (1, new_val) ON CONFLICT DO UPDATE SET total_orders=new_val;`.
+
+If not for the key, we would not be able to upsert, which would be frustrating because of the single case where the exchange is empty.
