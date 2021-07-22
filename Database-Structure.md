@@ -55,6 +55,7 @@ CREATE TABLE PendingOrders (
         REFERENCES Orders(order_ID)
 );
 ```
+This is really just around to help decrease the search space when we fill markets on program start-up. Searching through the `Orders` table for rows where `status='PENDING'` would be a lot slower than just maintaining a separate table of relevant records. Note that we keep the table as small as possible by only storing the `order_ID`, which is linked to the primary key of the `Orders` table.
 
 ### Trades
 ```
@@ -81,6 +82,7 @@ CREATE TABLE ExecutedTrades (
         REFERENCES Account(ID)
 );
 ```
+This is the most intricate table in our schema, entirely due to the number of references to fields of other tables. Trades consist of 2 orders, one that acts as the`filler`, and the other as the `filled`. The `action` is set by the `filled` order, however, since the users who participated in a trade placed different types of orders (one `BUY`, the other a `SELL`), we interchange the action **in the application** depending on who is viewing the Trade.
 
 ### Markets
 ```
@@ -95,6 +97,7 @@ CREATE TABLE Markets (
     PRIMARY KEY(symbol)
 );
 ```
+This table is the most likely candidate for modification in the future. I'm not convinced that `filled_buys/sells` matters (at all), and  I think we should probably store some type of volumetric data (although that may be better achieved in another table, say `24H_VOL`, or even via Redis).
 
 ### Maintaining Sequential Order IDs
 ```
